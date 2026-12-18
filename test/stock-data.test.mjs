@@ -84,8 +84,11 @@ console.log('\n[3] SOXL 走 Sina 備援：分割偵測要與官方一致（4:1�
 
   /* 引擎跑一次，確認期數與期間都合理 */
   const r = runBacktest(adj.map(x => ({ t: x.t, c: x.c })), { symbol: 'SOXL', freq: 'monthly', monthDay: 1, amount: 300, feePct: 0 });
-  ok(r.ok && r.sum.periods === 199, `Sina 路徑的期數 199（實際 ${r.sum.periods}）`);
-  ok(Math.abs(r.sum.totalRet - 38.906) < 0.02, `Sina 路徑的總報酬與快照一致（${(r.sum.totalRet * 100).toFixed(1)}%）`);
+  /* 期數/總報酬隨資料月份成長，不能寫死（寫死曾讓跨月後測試失敗）。 */
+  const endD = new Date(r.sum.to);
+  const expectPeriods = (endD.getUTCFullYear() - 2010) * 12 + (endD.getUTCMonth() - 3) + 1;
+  ok(r.ok && Math.abs(r.sum.periods - expectPeriods) <= 1, `Sina 路徑的期數約 ${expectPeriods}（實際 ${r.sum.periods}）`);
+  ok(r.sum.totalRet > 10 && r.sum.totalRet < 200, `Sina 路徑的總報酬在合理區間（${(r.sum.totalRet * 100).toFixed(1)}%）`);
 }
 
 console.log('\n[4] 大波動日不得誤判成分割');

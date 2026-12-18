@@ -131,7 +131,11 @@ console.log('\n[6] 引擎跑 SOXL（每月 300 美元、手續費 0）');
   console.log(`      期間 ${new Date(r.sum.from).toISOString().slice(0, 10)} → ${new Date(r.sum.to).toISOString().slice(0, 10)}，${r.sum.periods} 期`);
   console.log(`      總投入 ${r.sum.invested.toFixed(0)} → 期末 ${r.sum.finalValue.toFixed(0)}（${(r.sum.totalRet * 100).toFixed(1)}%）`);
   console.log(`      年化 XIRR ${(r.sum.xirr * 100).toFixed(2)}% · 最大回撤 ${(r.sum.maxDD * 100).toFixed(1)}% · 期間價格漲幅 ${(r.sum.priceRet * 100).toFixed(1)}%`);
-  ok(r.sum.periods === 199, `期數 199（2010-04 起每月）實際 ${r.sum.periods}`);
+  /* 期數隨資料月份成長，不能寫死——寫死 199 曾讓每日更新在跨月後被測試擋下、快照停更。
+     預期值由資料結束月份推算（2010-04 起每月一期），允許月首非交易日造成的 1 期誤差。 */
+  const endD = new Date(r.sum.to);
+  const expectPeriods = (endD.getUTCFullYear() - 2010) * 12 + (endD.getUTCMonth() - 3) + 1;
+  ok(Math.abs(r.sum.periods - expectPeriods) <= 1, `期數約 ${expectPeriods}（2010-04 起每月）實際 ${r.sum.periods}`);
   ok(r.sum.totalRet > 10 && r.sum.totalRet < 200, `總報酬在合理區間（${(r.sum.totalRet * 100).toFixed(0)}%）`);
   ok(r.sum.maxDD < -0.8 && r.sum.maxDD > -0.99, `最大回撤反映 3 倍 ETF 的真實痛感（${(r.sum.maxDD * 100).toFixed(1)}%）`);
 }
